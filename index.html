@@ -3,94 +3,319 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Track income, expenses, and balance with charts, PDF reports, and smart spending insights.">
-<title>Smart Finance Dashboard</title>
+<meta name="description" content="Track income, expenses, budgets, and balance with charts, PDF reports, and smart spending insights.">
+<title>Dashboard — Smart Finance</title>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3b82f6">
-
-<!-- Libraries -->
+<meta name="theme-color" content="#0b1220">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
-
 <body>
 
-<header>
-    <button id="themeToggle">🌙</button>
-    <button onclick="logout()">Logout 🚪</button>
-    <h1>💰 Smart Finance Dashboard</h1>
-</header>
+<div class="app-shell">
 
-<div class="container">
-
-    <div class="balance-card">
-        <h2>Your Balance</h2>
-        <h1 id="balance">₹0</h1>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark">₹</div>
+      <span>Smart Finance</span>
     </div>
 
-    <div class="summary">
-        <div class="income">
-            <h3>Income</h3>
-            <p id="income">₹0</p>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><button class="nav-item active" data-section="overview"><span class="ico">📊</span> Overview</button></li>
+        <li><button class="nav-item" data-section="transactions"><span class="ico">💸</span> Transactions</button></li>
+        <li><button class="nav-item" data-section="budgets"><span class="ico">🎯</span> Budgets</button></li>
+        <li><button class="nav-item" data-section="recurring"><span class="ico">🔁</span> Recurring</button></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-meta">
+          <div class="name" id="userName">—</div>
+          <div class="email" id="userEmail">—</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-block mt-16" id="logoutBtn">🚪 Log out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-icon menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <h1 id="pageTitle">Overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-icon" id="themeToggle" aria-label="Switch theme">🌙</button>
+        <button class="btn btn-sm" id="downloadPdfBtn">📄 PDF report</button>
+        <button class="btn btn-sm" id="exportCsvBtn">⬇️ CSV</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ OVERVIEW ============ -->
+      <section id="section-overview" class="section">
+        <div class="stat-grid" id="statGrid">
+          <div class="card stat-card balance">
+            <div class="label">Balance</div>
+            <div class="value mono" id="statBalance">₹0</div>
+          </div>
+          <div class="card stat-card income">
+            <div class="label">Income</div>
+            <div class="value mono" id="statIncome">₹0</div>
+          </div>
+          <div class="card stat-card expense">
+            <div class="label">Expense</div>
+            <div class="value mono" id="statExpense">₹0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="label">Transactions</div>
+            <div class="value mono" id="statCount">0</div>
+          </div>
         </div>
 
-        <div class="expense">
-            <h3>Expense</h3>
-            <p id="expense">₹0</p>
-        </div>
-    </div>
-
-    <div class="transaction-form">
-        <h3>Add Transaction</h3>
-
-        <input type="text" id="text" placeholder="Enter description">
-
-        <div class="type-toggle">
-            <button type="button" id="typeIncome" class="type-btn active" onclick="setTransactionType('income')">↑ Income</button>
-            <button type="button" id="typeExpense" class="type-btn" onclick="setTransactionType('expense')">↓ Expense</button>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">6-month trend</div>
+            <div class="card-subtitle">Income vs. expense by month</div>
+            <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Spending by category</div>
+            <div class="card-subtitle">Where your expenses go</div>
+            <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+          </div>
         </div>
 
-        <select id="category">
-            <option value="Food">🍔 Food</option>
-            <option value="Travel">🚗 Travel</option>
-            <option value="Bills">💡 Bills</option>
-            <option value="Shopping">🛍️ Shopping</option>
-            <option value="Salary">💼 Salary</option>
-            <option value="Other">📦 Other</option>
-        </select>
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-title">🤖 Smart Insight</div>
+            <div class="card-subtitle">Plain-language observations from your own data — fully offline, deterministic rules.</div>
+            <div id="insightList" class="insight-list"></div>
+          </div>
+          <div class="card">
+            <div class="flex-between">
+              <div>
+                <div class="card-title">Recent activity</div>
+                <div class="card-subtitle">Your last 5 transactions</div>
+              </div>
+            </div>
+            <ul class="tx-list" id="recentTxList"></ul>
+          </div>
+        </div>
+      </section>
 
-        <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01">
+      <!-- ============ TRANSACTIONS ============ -->
+      <section id="section-transactions" class="section hidden">
+        <div class="card mt-16" id="txFormCard">
+          <div class="card-title" id="txFormTitle">Add transaction</div>
+          <form id="txForm" novalidate>
+            <input type="hidden" id="txId">
+            <div class="form-grid">
+              <div class="type-toggle">
+                <button type="button" id="typeIncome" class="active income-active" data-type="income">↑ Income</button>
+                <button type="button" id="typeExpense" data-type="expense">↓ Expense</button>
+              </div>
 
-        <button onclick="addTransaction()">Add Transaction</button>
-    </div>
+              <div class="field full">
+                <label for="txDesc">Description</label>
+                <input type="text" id="txDesc" name="description" placeholder="e.g. Grocery run" required maxlength="200">
+                <span class="error-text" data-error-for="description"></span>
+              </div>
 
-    <div class="analysis">
-        <h3>🤖 Smart Insight</h3>
-        <button onclick="getAIAdvice()">Refresh Insight</button>
-        <div id="analysis" class="insight-list">Add a few transactions to see your insights.</div>
-    </div>
+              <div class="field">
+                <label for="txAmount">Amount (₹)</label>
+                <input type="number" id="txAmount" name="amount" min="0.01" step="0.01" placeholder="0.00" required>
+                <span class="error-text" data-error-for="amount"></span>
+              </div>
 
-    <!-- PDF Button -->
-    <div style="margin-top:20px;">
-        <button onclick="downloadPDF()">Download Report 📄</button>
-    </div>
+              <div class="field">
+                <label for="txCategory">Category</label>
+                <select id="txCategory" name="category">
+                  <option value="Food">🍔 Food</option>
+                  <option value="Travel">🚗 Travel</option>
+                  <option value="Bills">💡 Bills</option>
+                  <option value="Shopping">🛍️ Shopping</option>
+                  <option value="Salary">💼 Salary</option>
+                  <option value="Health">🩺 Health</option>
+                  <option value="Other">📦 Other</option>
+                </select>
+              </div>
 
-    <div class="history">
-        <h3>Transaction History</h3>
-        <ul id="list"></ul>
-    </div>
+              <div class="field">
+                <label for="txDate">Date</label>
+                <input type="date" id="txDate" name="occurred_on">
+              </div>
 
-    <!-- Chart -->
-    <div class="chart-container">
-        <h3>Finance Overview</h3>
-        <canvas id="financeChart"></canvas>
-    </div>
+              <div class="field full">
+                <label for="txNotes">Notes <span class="text-muted">(optional)</span></label>
+                <textarea id="txNotes" name="notes" rows="2" maxlength="500" placeholder="Any extra detail…"></textarea>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary" id="txSubmitBtn">Add transaction</button>
+              <button type="button" class="btn hidden" id="txCancelBtn">Cancel edit</button>
+            </div>
+          </form>
+        </div>
 
+        <div class="card mt-16">
+          <div class="section-head">
+            <div>
+              <h2>Transaction history</h2>
+              <div class="desc">Search, filter, and sort your transactions</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-field">
+              <span class="ico">🔎</span>
+              <input type="search" id="txSearch" placeholder="Search description…" aria-label="Search transactions">
+            </div>
+            <select id="filterType" aria-label="Filter by type">
+              <option value="">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select id="filterCategory" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Bills">Bills</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Salary">Salary</option>
+              <option value="Health">Health</option>
+              <option value="Other">Other</option>
+            </select>
+            <select id="sortBy" aria-label="Sort by">
+              <option value="occurred_on-desc">Newest first</option>
+              <option value="occurred_on-asc">Oldest first</option>
+              <option value="amount-desc">Amount: high to low</option>
+              <option value="amount-asc">Amount: low to high</option>
+            </select>
+          </div>
+
+          <ul class="tx-list" id="txList"></ul>
+          <div id="txEmpty" class="empty-state hidden">
+            <div class="icon">🗒️</div>
+            <strong>No transactions found</strong>
+            <p>Try adjusting your filters, or add your first transaction above.</p>
+          </div>
+
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </section>
+
+      <!-- ============ BUDGETS ============ -->
+      <section id="section-budgets" class="section hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Set a monthly budget</div>
+            <div class="card-subtitle">Get warned before you overspend in a category</div>
+            <form id="budgetForm" novalidate>
+              <div class="field">
+                <label for="budgetCategory">Category</label>
+                <select id="budgetCategory" name="category">
+                  <option value="Food">Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Health">Health</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="budgetLimit">Monthly limit (₹)</label>
+                <input type="number" id="budgetLimit" name="monthly_limit" min="1" step="0.01" required>
+                <span class="error-text" data-error-for="monthly_limit"></span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Save budget</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Your budgets</div>
+            <div class="card-subtitle">Progress for the current month</div>
+            <div id="budgetList"></div>
+            <div id="budgetEmpty" class="empty-state hidden">
+              <div class="icon">🎯</div>
+              <strong>No budgets yet</strong>
+              <p>Set a limit for a category to start tracking it.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RECURRING ============ -->
+      <section id="section-recurring" class="section hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">New recurring transaction</div>
+            <div class="card-subtitle">Automatically logged every month — e.g. rent, salary, subscriptions</div>
+            <form id="recurringForm" novalidate>
+              <div class="type-toggle">
+                <button type="button" id="recTypeIncome" data-type="income">↑ Income</button>
+                <button type="button" id="recTypeExpense" class="active expense-active" data-type="expense">↓ Expense</button>
+              </div>
+              <div class="field">
+                <label for="recDesc">Description</label>
+                <input type="text" id="recDesc" name="description" placeholder="e.g. Rent" required maxlength="200">
+                <span class="error-text" data-error-for="description"></span>
+              </div>
+              <div class="field">
+                <label for="recAmount">Amount (₹)</label>
+                <input type="number" id="recAmount" name="amount" min="0.01" step="0.01" required>
+                <span class="error-text" data-error-for="amount"></span>
+              </div>
+              <div class="field">
+                <label for="recCategory">Category</label>
+                <select id="recCategory" name="category">
+                  <option value="Bills">Bills</option>
+                  <option value="Food">Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Salary">Salary</option>
+                  <option value="Health">Health</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="recDay">Day of month</label>
+                <input type="number" id="recDay" name="day_of_month" min="1" max="28" value="1" required>
+                <span class="hint">Runs automatically on this day each month (1–28).</span>
+                <span class="error-text" data-error-for="day_of_month"></span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Add recurring rule</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Active rules</div>
+            <div class="card-subtitle">Toggle off to pause, or delete permanently</div>
+            <ul class="tx-list" id="recurringList"></ul>
+            <div id="recurringEmpty" class="empty-state hidden">
+              <div class="icon">🔁</div>
+              <strong>No recurring transactions</strong>
+              <p>Add rent, salary, or subscriptions to automate your logging.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 </div>
 
-<!-- Scripts -->
-<script src="script.js"></script>
-
+<script src="js/config.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
