@@ -1,18 +1,25 @@
 /* ==========================================================
    Smart Finance Dashboard — Service Worker
-   Cache-first offline support for the app shell
+   Caches the static app shell for fast loads and basic offline
+   access to the UI. API requests always go to the network — this
+   app now needs a live backend for real data, so we don't try to
+   fake offline transactions.
    ========================================================== */
 
-const CACHE_NAME = "smart-finance-v1";
+const CACHE_NAME = "smart-finance-shell-v2";
 
 const urlsToCache = [
   "./",
   "./index.html",
   "./login.html",
+  "./register.html",
   "./style.css",
-  "./script.js",
-  "./login.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./js/api.js",
+  "./js/ui.js",
+  "./js/app.js",
+  "./js/login.js",
+  "./js/register.js",
 ];
 
 self.addEventListener("install", event => {
@@ -33,8 +40,10 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const { request } = event;
-
   if (request.method !== "GET") return;
+
+  // Never cache API calls — they need live, authenticated data
+  if (request.url.includes("/api/")) return;
 
   event.respondWith(
     caches.match(request).then(cached => {
