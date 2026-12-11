@@ -350,9 +350,18 @@ async function deleteTx(t) {
 
 // Filters / search / sort
 const txSearch = document.getElementById("txSearch");
+const filterDateFrom = document.getElementById("filterDateFrom");
+const filterDateTo = document.getElementById("filterDateTo");
 const filterType = document.getElementById("filterType");
 const filterCategory = document.getElementById("filterCategory");
 const sortBy = document.getElementById("sortBy");
+const clearTxFilters = document.getElementById("clearTxFilters");
+
+function isTxDateRangeValid() {
+  const invalid = filterDateFrom.value && filterDateTo.value && filterDateFrom.value > filterDateTo.value;
+  filterDateTo.setCustomValidity(invalid ? "End date must be on or after start date." : "");
+  return !invalid;
+}
 
 let searchDebounce;
 txSearch.addEventListener("input", () => {
@@ -362,14 +371,38 @@ txSearch.addEventListener("input", () => {
 [filterType, filterCategory, sortBy].forEach(el => {
   el.addEventListener("change", () => { state.txPage = 1; loadTransactions(); });
 });
+[filterDateFrom, filterDateTo].forEach(el => {
+  el.addEventListener("change", () => {
+    if (!isTxDateRangeValid()) {
+      filterDateTo.reportValidity();
+      return;
+    }
+    state.txPage = 1;
+    loadTransactions();
+  });
+});
+clearTxFilters.addEventListener("click", () => {
+  txSearch.value = "";
+  filterDateFrom.value = "";
+  filterDateTo.value = "";
+  filterType.value = "";
+  filterCategory.value = "";
+  isTxDateRangeValid();
+  state.txPage = 1;
+  loadTransactions();
+});
 
 async function loadTransactions() {
+  if (!isTxDateRangeValid()) return;
+
   const [sort, order] = sortBy.value.split("-");
   try {
     const res = await api.get("/transactions", {
       page: state.txPage,
       pageSize: state.txPageSize,
       q: txSearch.value.trim() || undefined,
+      from: filterDateFrom.value || undefined,
+      to: filterDateTo.value || undefined,
       type: filterType.value || undefined,
       category: filterCategory.value || undefined,
       sort, order,

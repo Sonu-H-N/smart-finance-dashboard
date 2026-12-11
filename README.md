@@ -159,7 +159,9 @@ computed from real spending for the current month.
 ### Search, filter, sort, pagination
 The original app rendered every transaction in one unbounded list. The
 API now supports paginated, searchable, filterable, sortable queries,
-and the UI exposes all of it via a toolbar.
+and the UI exposes all of it via a toolbar. Transaction history can also
+be narrowed to an inclusive start and end date; clear filters to return
+to the full list.
 
 ### Smart Insight engine (kept, adapted)
 The original's rule-based spending insights are preserved but now run

@@ -6,7 +6,7 @@
    fake offline transactions.
    ========================================================== */
 
-const CACHE_NAME = "smart-finance-shell-v2";
+const CACHE_NAME = "smart-finance-shell-v3";
 
 const urlsToCache = [
   "./",
@@ -15,11 +15,12 @@ const urlsToCache = [
   "./register.html",
   "./style.css",
   "./manifest.json",
-  "./js/api.js",
-  "./js/ui.js",
-  "./js/app.js",
-  "./js/login.js",
-  "./js/register.js",
+  "./frontend/js/api.js",
+  "./frontend/js/ui.js",
+  "./frontend/js/app.js",
+  "./frontend/js/login.js",
+  "./frontend/js/register.js",
+  "./frontend/js/config.js",
 ];
 
 self.addEventListener("install", event => {
