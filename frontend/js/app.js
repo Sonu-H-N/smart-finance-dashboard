@@ -176,7 +176,7 @@ function renderCategoryChart(byCategory) {
 // original app, now driven by server-aggregated totals.
 function renderInsights(summary) {
   const out = document.getElementById("insightList");
-  const { income, expense, byCategory } = summary;
+  const { income, expense, byCategory, monthly = [] } = summary;
 
   if (income === 0 && expense === 0) {
     out.innerHTML = `<p>Add a few transactions to see your insights.</p>`;
@@ -184,6 +184,20 @@ function renderInsights(summary) {
   }
 
   const insights = [];
+
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const [year, month] = currentMonth.split("-").map(Number);
+  const previousMonth = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7);
+  const monthlyExpenses = new Map(monthly.map(item => [item.month, item.expense]));
+  if (monthlyExpenses.has(currentMonth) || monthlyExpenses.has(previousMonth)) {
+    const currentExpense = monthlyExpenses.get(currentMonth) || 0;
+    const previousExpense = monthlyExpenses.get(previousMonth) || 0;
+    const monthLabel = value => new Date(`${value}-01T00:00:00Z`).toLocaleDateString("en-IN", {
+      month: "long",
+      timeZone: "UTC",
+    });
+    insights.push(`📅 Month-to-date spending: ${formatCurrency(currentExpense)} in ${monthLabel(currentMonth)} vs. ${formatCurrency(previousExpense)} in ${monthLabel(previousMonth)}.`);
+  }
 
   if (byCategory.length > 0) {
     const top = byCategory[0];

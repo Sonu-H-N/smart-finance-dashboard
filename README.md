@@ -166,6 +166,8 @@ to the full list.
 ### Smart Insight engine (kept, adapted)
 The original's rule-based spending insights are preserved but now run
 against server-aggregated totals instead of a client-side array scan.
+The overview also compares this month's expenses with the previous
+calendar month using the same monthly totals.
 
 ### CSV export (new) + PDF report (kept)
 Added CSV export alongside the existing PDF report generation.

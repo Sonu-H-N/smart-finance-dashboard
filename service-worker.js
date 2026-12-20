@@ -6,7 +6,7 @@
    fake offline transactions.
    ========================================================== */
 
-const CACHE_NAME = "smart-finance-shell-v3";
+const CACHE_NAME = "smart-finance-shell-v4";
 
 const urlsToCache = [
   "./",
