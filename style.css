@@ -443,6 +443,9 @@ body.auth-page {
 .tx-row.expense .tx-amount { color: var(--expense); }
 .tx-row .tx-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.12s ease; }
 .tx-row:hover .tx-actions, .tx-row:focus-within .tx-actions { opacity: 1; }
+@media (hover: none) {
+  .tx-row .tx-actions { opacity: 1; }
+}
 
 /* ── Toolbar (search / filter / sort) ─────────────────────────── */
 .toolbar {

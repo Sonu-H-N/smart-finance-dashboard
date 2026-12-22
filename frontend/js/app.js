@@ -243,11 +243,13 @@ function renderTxRows(listEl, rows, { compact = false } = {}) {
       <div class="tx-amount">${sign}${formatCurrency(t.amount)}</div>
       ${compact ? "" : `
         <div class="tx-actions">
+          <button class="btn btn-icon btn-ghost" data-action="duplicate" title="Duplicate" aria-label="Duplicate transaction">⧉</button>
           <button class="btn btn-icon btn-ghost" data-action="edit" title="Edit" aria-label="Edit transaction">✏️</button>
           <button class="btn btn-icon btn-ghost" data-action="delete" title="Delete" aria-label="Delete transaction">🗑️</button>
         </div>`}
     `;
     if (!compact) {
+      li.querySelector('[data-action="duplicate"]').addEventListener("click", () => duplicateTx(t));
       li.querySelector('[data-action="edit"]').addEventListener("click", () => startEditTx(t));
       li.querySelector('[data-action="delete"]').addEventListener("click", () => deleteTx(t));
     }
@@ -274,6 +276,13 @@ const txCancelBtn = document.getElementById("txCancelBtn");
 const txFormTitle = document.getElementById("txFormTitle");
 
 let currentTxType = "income";
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function setTxType(type) {
   currentTxType = type;
   document.getElementById("typeIncome").classList.toggle("active", type === "income");
@@ -284,12 +293,12 @@ function setTxType(type) {
 document.getElementById("typeIncome").addEventListener("click", () => setTxType("income"));
 document.getElementById("typeExpense").addEventListener("click", () => setTxType("expense"));
 
-txDate.value = new Date().toISOString().slice(0, 10);
+txDate.value = localDateString();
 
 function resetTxForm() {
   txForm.reset();
   txId.value = "";
-  txDate.value = new Date().toISOString().slice(0, 10);
+  txDate.value = localDateString();
   setTxType("income");
   txSubmitBtn.textContent = "Add transaction";
   txFormTitle.textContent = "Add transaction";
@@ -311,6 +320,23 @@ function startEditTx(t) {
   document.getElementById("txFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
   txDesc.focus();
 }
+
+function duplicateTx(t) {
+  txId.value = "";
+  txDesc.value = t.description;
+  txAmount.value = t.amount;
+  txCategory.value = t.category;
+  txDate.value = localDateString();
+  txNotes.value = t.notes || "";
+  setTxType(t.type);
+  txSubmitBtn.textContent = "Add copy";
+  txFormTitle.textContent = "Duplicate transaction";
+  txCancelBtn.classList.remove("hidden");
+  document.getElementById("txFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  txDesc.focus();
+  toast("Transaction copied to the form. Adjust it, then add.", "info");
+}
+
 txCancelBtn.addEventListener("click", resetTxForm);
 
 txForm.addEventListener("submit", async (e) => {

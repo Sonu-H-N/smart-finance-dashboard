@@ -163,6 +163,12 @@ and the UI exposes all of it via a toolbar. Transaction history can also
 be narrowed to an inclusive start and end date; clear filters to return
 to the full list.
 
+### Duplicate transactions
+Repeat income or expenses quickly from the transaction history. The
+duplicate action pre-fills the entry form, clears the original record ID,
+and defaults the date to today so the copy can be reviewed or changed
+before it is added.
+
 ### Smart Insight engine (kept, adapted)
 The original's rule-based spending insights are preserved but now run
 against server-aggregated totals instead of a client-side array scan.
