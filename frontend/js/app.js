@@ -77,6 +77,7 @@ async function loadOverview() {
     document.getElementById("statBalance").textContent = formatCurrency(s.balance);
     document.getElementById("statIncome").textContent = formatCurrency(s.income);
     document.getElementById("statExpense").textContent = formatCurrency(s.expense);
+    document.getElementById("statMonthSavings").textContent = formatCurrency(s.currentMonth?.savings || 0);
 
     // Charts depend on a third-party CDN library — never let that failure
     // (blocked network, ad-blocker, offline) take down the rest of the page.

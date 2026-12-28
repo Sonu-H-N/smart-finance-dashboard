@@ -96,6 +96,16 @@ router.get("/summary", (req, res, next) => {
       )
       .get(userId);
 
+    const currentMonth = db
+      .prepare(
+        `SELECT
+           COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS income,
+           COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS expense
+         FROM transactions
+         WHERE user_id = ? AND strftime('%Y-%m', occurred_on) = strftime('%Y-%m', 'now')`
+      )
+      .get(userId);
+
     const byCategory = db
       .prepare(
         `SELECT category, SUM(amount) AS total
@@ -124,6 +134,11 @@ router.get("/summary", (req, res, next) => {
       income: totals.income,
       expense: totals.expense,
       balance: totals.income - totals.expense,
+      currentMonth: {
+        income: currentMonth.income,
+        expense: currentMonth.expense,
+        savings: currentMonth.income - currentMonth.expense,
+      },
       byCategory,
       monthly,
     });
