@@ -47,6 +47,11 @@ should be trivial for anyone to clone and run.
 
 ## Running it locally
 
+### Prerequisites
+
+- Node.js 20 or newer
+- npm 10 or newer
+
 ### 1. Backend
 
 ```bash
@@ -82,6 +87,14 @@ running on localhost, and at `<same-origin>/api` otherwise (for when you
 deploy both behind one domain/reverse proxy). Edit that file if your setup
 differs.
 
+Once the backend is running, verify it is healthy:
+
+```bash
+curl http://localhost:4000/api/health
+```
+
+A successful response contains `"status":"ok"` and a server timestamp.
+
 ### 3. Log in
 
 Either register a new account, or — if you ran `npm run seed` — use the
@@ -108,6 +121,25 @@ demo@smartfinance.app / demo1234
 
 No secrets are hardcoded anywhere in the codebase — `.env` is gitignored,
 and `.env.example` documents every variable without real values.
+
+---
+
+## API overview
+
+All routes below are prefixed with `/api`. Authentication routes issue a JWT;
+all transaction, budget, and recurring-transaction routes require a bearer
+token and scope data to the authenticated user.
+
+| Area | Routes |
+|---|---|
+| Health | `GET /health` |
+| Authentication | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` |
+| Transactions | `GET /transactions`, `GET /transactions/summary`, `POST /transactions`, `PUT /transactions/:id`, `DELETE /transactions/:id` |
+| Budgets | `GET /budgets`, `POST /budgets`, `DELETE /budgets/:id` |
+| Recurring transactions | `GET /recurring`, `POST /recurring`, `PATCH /recurring/:id/toggle`, `DELETE /recurring/:id` |
+
+The transaction collection supports `page`, `pageSize`, `q`, `sort`,
+`order`, `type`, `category`, `from`, and `to` query parameters.
 
 ---
 
