@@ -208,7 +208,9 @@ The overview also compares this month's expenses with the previous
 calendar month using the same monthly totals.
 
 ### CSV export (new) + PDF report (kept)
-Added CSV export alongside the existing PDF report generation.
+CSV export follows the current transaction search, date range, type,
+category, and sort settings; PDF reports continue to include the full
+transaction history.
 
 ### Modern, responsive, accessible UI
 New design system (see `frontend/style.css`): sidebar navigation,

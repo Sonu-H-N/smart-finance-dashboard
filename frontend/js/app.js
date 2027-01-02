@@ -709,14 +709,21 @@ document.getElementById("downloadPdfBtn").addEventListener("click", async () => 
 });
 
 document.getElementById("exportCsvBtn").addEventListener("click", async () => {
+  const button = document.getElementById("exportCsvBtn");
+  if (!isTxDateRangeValid()) {
+    filterDateTo.reportValidity();
+    return;
+  }
+
+  button.disabled = true;
   try {
-    const all = await fetchAllTransactions();
+    const all = await fetchAllTransactions({ filtered: true });
     const header = ["Date", "Description", "Type", "Category", "Amount", "Notes"];
     const rows = all.map(t => [
       t.occurred_on, t.description, t.type, t.category, t.amount, (t.notes || "").replace(/\n/g, " "),
     ]);
     const csv = [header, ...rows]
-      .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .map(row => row.map(csvCell).join(","))
       .join("\n");
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -726,16 +733,36 @@ document.getElementById("exportCsvBtn").addEventListener("click", async () => {
     a.download = "transactions.csv";
     a.click();
     URL.revokeObjectURL(url);
+    toast(`Exported ${all.length} matching transaction${all.length === 1 ? "" : "s"}.`, "success");
   } catch (err) {
     handleError(err);
+  } finally {
+    button.disabled = false;
   }
 });
 
-async function fetchAllTransactions() {
-  const first = await api.get("/transactions", { page: 1, pageSize: 200, sort: "occurred_on", order: "desc" });
+function csvCell(value) {
+  const text = String(value ?? "");
+  const safe = /^[\u0000-\u0020\uFEFF]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+async function fetchAllTransactions({ filtered = false } = {}) {
+  const [sort, order] = sortBy.value.split("-");
+  const filters = filtered ? {
+    q: txSearch.value.trim() || undefined,
+    from: filterDateFrom.value || undefined,
+    to: filterDateTo.value || undefined,
+    type: filterType.value || undefined,
+    category: filterCategory.value || undefined,
+    sort,
+    order,
+  } : { sort: "occurred_on", order: "desc" };
+  const query = { pageSize: 200, ...filters };
+  const first = await api.get("/transactions", { ...query, page: 1 });
   let all = [...first.data];
   for (let p = 2; p <= first.pagination.totalPages; p++) {
-    const next = await api.get("/transactions", { page: p, pageSize: 200, sort: "occurred_on", order: "desc" });
+    const next = await api.get("/transactions", { ...query, page: p });
     all = all.concat(next.data);
   }
   return all;
